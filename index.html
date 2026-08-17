@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shahrizoda — Tug'ilgan kuning muborak</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&family=Jost:wght@300;400;500&display=swap');
+
+  :root{
+    --wine-deep: #1e0a14;
+    --wine-mid: #3a1330;
+    --plum: #5a1f4a;
+    --gold: #d8b170;
+    --gold-soft: #e8cfa0;
+    --blush: #f2c9c4;
+    --cream: #f6ece2;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html,body{
+    min-height:100%;
+    background: radial-gradient(ellipse at 50% 20%, var(--wine-mid), var(--wine-deep) 70%);
+    font-family:'Jost', sans-serif;
+    color: var(--cream);
+    overflow-x:hidden;
+  }
+
+  .stage{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    padding: 8vh 6vw 4vh;
+    text-align:center;
+  }
+
+  .petal{
+    position:fixed;
+    top:-5vh;
+    width:10px;
+    height:10px;
+    background: var(--blush);
+    border-radius: 0 100% 0 100%;
+    opacity:0.5;
+    pointer-events:none;
+    animation: fall linear infinite;
+    z-index:1;
+  }
+  @keyframes fall{
+    0%{ transform: translateY(0) rotate(0deg); opacity:0.6; }
+    100%{ transform: translateY(110vh) rotate(200deg); opacity:0.1; }
+  }
+
+  .eyebrow{
+    font-size: 0.78rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+    margin-bottom: 1.2rem;
+    opacity:0.85;
+    position:relative; z-index:2;
+  }
+
+  .name{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size: clamp(2.8rem, 11vw, 6.5rem);
+    line-height: 1;
+    background: linear-gradient(180deg, var(--cream), var(--gold-soft));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 0.01em;
+    position:relative; z-index:2;
+  }
+
+  .subtitle{
+    font-family:'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.05rem, 2.6vw, 1.5rem);
+    color: var(--blush);
+    margin-top: 0.7rem;
+    margin-bottom: 3rem;
+    position:relative; z-index:2;
+  }
+
+  /* Envelope */
+  .envelope-wrap{
+    cursor: pointer;
+    user-select: none;
+    position:relative;
+    z-index:2;
+    transition: transform 0.5s ease, opacity 0.5s ease;
+  }
+  .envelope-wrap.open{
+    transform: scale(0.9);
+    opacity: 0;
+    pointer-events:none;
+  }
+
+  .envelope{
+    width: min(75vw, 300px);
+    height: min(50vw, 195px);
+    position: relative;
+    transition: transform 0.3s ease;
+  }
+  .envelope-wrap:hover .envelope{ transform: translateY(-4px); }
+
+  .env-body{
+    position:absolute;
+    inset:0;
+    background: linear-gradient(160deg, var(--plum), var(--wine-mid));
+    border: 1px solid rgba(216,177,112,0.4);
+    border-radius: 6px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+
+  .env-flap{
+    position:absolute;
+    top:0; left:0;
+    width:100%;
+    height:60%;
+    background: linear-gradient(160deg, var(--gold-soft), var(--gold));
+    clip-path: polygon(0 0, 50% 100%, 100% 0);
+    z-index:2;
+  }
+
+  .seal{
+    position:absolute;
+    top: 50%;
+    left:50%;
+    transform: translate(-50%,-50%);
+    width: 40px; height:40px;
+    background: radial-gradient(circle at 35% 30%, var(--gold-soft), var(--gold) 70%);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    font-size:1.05rem;
+    color: var(--wine-deep);
+    z-index:3;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+  }
+
+  .hint{
+    margin-top: 1.5rem;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    color: var(--gold-soft);
+    opacity: 0.75;
+    position:relative; z-index:2;
+    transition: opacity 0.3s ease;
+  }
+  .envelope-wrap.open ~ .hint{ opacity:0; }
+
+  /* Letter overlay */
+  .letter-overlay{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 6vh 6vw;
+    background: rgba(10,3,8,0);
+    opacity:0;
+    pointer-events:none;
+    transition: opacity 0.5s ease, background 0.5s ease;
+    z-index:10;
+  }
+  .letter-overlay.open{
+    opacity:1;
+    pointer-events:auto;
+    background: rgba(10,3,8,0.55);
+  }
+
+  .letter{
+    width: 100%;
+    max-width: 420px;
+    max-height: 82vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, var(--cream), #efe1cf);
+    color: #3a1330;
+    border-radius: 6px;
+    padding: 2.4rem 1.9rem 2.1rem;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    transform: translateY(24px) scale(0.96);
+    opacity:0;
+    transition: transform 0.5s cubic-bezier(.2,.9,.25,1), opacity 0.5s ease;
+    position:relative;
+  }
+  .letter-overlay.open .letter{
+    transform: translateY(0) scale(1);
+    opacity:1;
+    transition-delay: 0.1s;
+  }
+
+  .letter p{
+    font-family:'Cormorant Garamond', serif;
+    font-size: clamp(1.05rem, 2.6vw, 1.22rem);
+    line-height: 1.7;
+    margin-bottom: 1rem;
+  }
+  .letter .signoff{
+    font-style: italic;
+    margin-top: 1.2rem;
+    color: var(--plum);
+  }
+
+  .close-btn{
+    position:absolute;
+    top: -14px; right: -10px;
+    width: 34px; height:34px;
+    border-radius:50%;
+    background: var(--wine-mid);
+    color: var(--gold-soft);
+    border: 1px solid rgba(216,177,112,0.5);
+    font-size: 1.1rem;
+    line-height:1;
+    cursor:pointer;
+  }
+
+  footer{
+    margin-top: 3rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(246,236,226,0.35);
+    position:relative; z-index:2;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .petal{ animation: none; display:none; }
+    .envelope-wrap, .letter, .letter-overlay{ transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="eyebrow">18 avgust</div>
+  <div class="name">Shahrizoda</div>
+  <div class="subtitle">Tug'ilgan kuning muborak bo'lsin, jonim</div>
+
+  <div class="envelope-wrap" id="envelopeWrap">
+    <div class="envelope">
+      <div class="env-body"></div>
+      <div class="env-flap"></div>
+      <div class="seal">SH</div>
+    </div>
+  </div>
+  <div class="hint" id="hint">— sevgi maktubini o'qish uchun bosing —</div>
+
+  <footer>bilan yaratildi ❤</footer>
+</div>
+
+<div class="letter-overlay" id="letterOverlay">
+  <div class="letter">
+    <button class="close-btn" id="closeBtn">×</button>
+    <p>Shahrizoda, tug'ilgan kuning muborak… ❤️</p>
+    <p>Bugun oddiy kun emas. Bugun men uchun dunyodagi eng qadrli insonlardan biri tug'ilgan kun.</p>
+    <p>Seni tabriklash uchun chiroyli so'zlar izladim. Lekin bilasanmi, seni qanchalik yaxshi ko'rishimni hech qanday so'z to'liq tushuntirib bera olmaydi.</p>
+    <p>Hayotimga kirib kelganingdan beri ayrim narsalar boshqacha bo'lib qoldi. Oddiy kunlarimda ham seni o'ylaydigan bo'ldim, biror narsa ko'rsam sen bilan bo'lishgim keladigan bo'ldi. Ba'zan hech qanday sabab bo'lmasa ham seni eslab, beixtiyor kulib qo'yadigan bo'ldim.</p>
+    <p>Men sening faqat bugungi kuning chiroyli bo'lishini emas, butun umring chiroyli bo'lishini xohlayman.</p>
+    <p>Har tonging yaxshi kayfiyat bilan otsin. Har bir orzuing birin-ketin amalga oshsin. Ko'zlaringdan yosh chiqsa ham, faqat baxtdan chiqsin. Yuraging hech qachon og'rimasin.</p>
+    <p>Va eng muhimi… Hayotingning eng chiroyli kunlarida yoningda bo'lishni xohlayman.</p>
+    <p>Bugun sening tug'ilgan kuning. Lekin rostini aytsam, bu kun men uchun ham bayram.</p>
+    <p>Chunki aynan shu kuni sen dunyoga kelgansan. Va keyinchalik taqdir seni mening hayotimga olib kirgan. ❤️</p>
+    <p>Shahrizoda, yangi yoshing muborak bo'lsin.</p>
+    <p>Doim kulib yur. Doim baxtli bo'l. Va imkon bersang… men seni baxtli qiladigan insonlardan biri bo'lib qolay.</p>
+    <p class="signoff">Tug'ilgan kuning muborak, go'zalim. ❤️✨</p>
+  </div>
+</div>
+
+<script>
+  const wrap = document.getElementById('envelopeWrap');
+  const overlay = document.getElementById('letterOverlay');
+  const closeBtn = document.getElementById('closeBtn');
+
+  wrap.addEventListener('click', () => {
+    wrap.classList.add('open');
+    overlay.classList.add('open');
+  });
+
+  closeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    overlay.classList.remove('open');
+    wrap.classList.remove('open');
+  });
+
+  overlay.addEventListener('click', (e) => {
+    if(e.target === overlay){
+      overlay.classList.remove('open');
+      wrap.classList.remove('open');
+    }
+  });
+
+  const petalCount = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 16;
+  for(let i=0;i<petalCount;i++){
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = Math.random()*100 + 'vw';
+    p.style.animationDuration = (9 + Math.random()*8) + 's';
+    p.style.animationDelay = (Math.random()*10) + 's';
+    p.style.opacity = 0.25 + Math.random()*0.35;
+    const size = 6 + Math.random()*8;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    document.body.appendChild(p);
+  }
+</script>
+
+</body>
+</html>
